@@ -48,6 +48,9 @@
           "gstreamer1-libav"
         ]
       }
+    },
+    "macOS": {
+      "signingIdentity": "-"
     }
   }
 }
