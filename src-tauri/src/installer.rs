@@ -433,7 +433,7 @@ pub async fn download_ffmpeg(app: AppHandle) -> Result<BinariesReport, String> {
     .await
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use std::process::Command;

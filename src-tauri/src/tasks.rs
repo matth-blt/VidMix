@@ -1079,7 +1079,7 @@ mod tests {
         assert!(has(&args, ["-crf", "20"]));
         assert!(has(&args, ["-tag:v", "hvc1"]));
         assert!(has(&args, ["-c:a", "aac"]));
-        assert_eq!(args.last().unwrap(), "/out/clip.mp4");
+        assert_eq!(Path::new(args.last().unwrap()), output);
 
         let mkv = strings(
             &encode_args(&encode_request("mkv", "vp9"), Some("opus"))
@@ -1109,7 +1109,10 @@ mod tests {
         };
         let (args, target) = extract_args(&request).unwrap();
         assert_eq!(target, Path::new("/out/clip"));
-        assert_eq!(strings(&args).last().unwrap(), "/out/clip/%08d.jpg");
+        assert_eq!(
+            Path::new(strings(&args).last().unwrap()),
+            target.join("%08d.jpg")
+        );
 
         request.at = Some(83.4567);
         let (args, target) = extract_args(&request).unwrap();
