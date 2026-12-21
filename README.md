@@ -4,121 +4,106 @@
 
 [![Français](https://img.shields.io/badge/lang-Français-blue.svg)](README_FR.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Electron](https://img.shields.io/badge/Electron-33.x-47848F?logo=electron)](https://www.electronjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js)](https://nodejs.org/)
+[![Tauri](https://img.shields.io/badge/Tauri-2.x-24C8DB?logo=tauri)](https://tauri.app/)
+[![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust)](https://www.rust-lang.org/)
 
-A modern Electron application for video encoding, YouTube downloading, and frame extraction.
+A lightweight desktop app for video encoding, YouTube downloading and frame extraction, built with Tauri 2 and a Rust backend. The interface is available in English and French and follows the system language on Windows, macOS and Linux.
 
 ## 📋 Features
 
-- ✅ **Video Encoding** - Encode videos with H.264, H.265, VP9, AV1, ProRes, FFV1
-- ✅ **YouTube Downloading** - Download videos with yt-dlp (auto best quality mode)
-- ✅ **Frame Extraction** - Extract frames as PNG, TIFF, or JPEG
-- ✅ **Media Info** - Detailed metadata analysis via FFprobe
-- ✅ **First-Run Setup** - Automatic binary detection and one-click download
-- ✅ **Cross-Platform** - macOS, Windows, and Linux support
+- ✅ **Video Encoding** - H.264, H.265, AV1, VP9, ProRes and FFV1, with codecs filtered by container (MP4, MKV, MOV, WebM)
+- ✅ **Quality Presets** - Light, balanced or high quality, plus resolution, frame rate and audio options
+- ✅ **YouTube Downloading** - Video and audio, audio only (MP3) or video only, capped at 2160p/1080p/720p, or any yt-dlp format ID
+- ✅ **Frame Extraction** - The frame at the preview position, or every frame, as PNG, TIFF or JPEG
+- ✅ **Preview Player** - Native playback, with a frame-by-frame FFmpeg preview for formats the webview cannot play
+- ✅ **Media Info** - Detailed metadata via FFprobe, copyable to the clipboard
+- ✅ **Processing Queue** - Jobs run in order, can be cancelled, report speed and remaining time, and keep a log
+- ✅ **First-Run Setup** - Detects FFmpeg, FFprobe and yt-dlp, and downloads the missing ones in one click
+- ✅ **Cross-Platform** - macOS, Windows and Linux
 
 ## 🚀 Installation
 
 ### For Users (Installers)
 Download the latest release from the [Releases](https://github.com/matth-blt/VidMix-app-electron/releases) page:
-- **macOS**: `.dmg` installer
-- **Windows**: `.exe` NSIS installer (choose installation directory)
-- **Linux**: `.deb`, `.rpm`, or `AppImage`
+- **macOS**: `.dmg`
+- **Windows**: `.exe` (NSIS, per-user install) or `.msi`
+- **Linux**: `.deb`, `.rpm` or `AppImage`
+
+On Linux, native playback in the preview uses GStreamer: install `gstreamer1.0-plugins-good` and `gstreamer1.0-libav` (the `.deb` recommends them). Without them, VidMix falls back to a frame-by-frame preview.
 
 ### For Developers
 
 #### Prerequisites
-- **Node.js 18+**
-- **npm**
+- **Node.js 18+** and **npm**
+- **Rust** (stable toolchain, via [rustup](https://rustup.rs/))
+- The [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/) of your platform. On Debian/Ubuntu:
+  ```bash
+  sudo apt install libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+  ```
 
 #### Setup
 ```bash
 git clone https://github.com/matth-blt/VidMix-app-electron.git
 cd VidMix-app-electron
 npm install
-npm start
+npm run dev
 ```
 
 ## 📦 Project Structure
 
 ```
 VidMix-app-electron/
-├── main.js              # Electron main process
-├── preload.js           # Main window preload script
-├── renderer.js          # Main window renderer
-├── index.html           # Main application UI
-├── setup.html           # Setup wizard UI
-├── setup-renderer.js    # Setup wizard logic
-├── setup-preload.js     # Setup preload script
-├── forge.config.js      # Electron Forge config
-├── electron-builder.json # Electron Builder config
-├── css/
-│   ├── app.css          # Main styles
-│   ├── setup.css        # Setup wizard styles
-│   ├── splash.css       # Splash screen styles
-│   ├── panel.css        # Panel component styles
-│   └── mediainfo.css    # Media info styles
-├── js/
-│   ├── vidsencoder.js   # Video encoder module
-│   ├── ytdownloader.js  # YouTube downloader module
-│   ├── extract.js       # Frame extractor module
-│   └── settings.js      # Settings module
-└── tests/
-    ├── setup.test.js    # Unit tests
-    └── preview-setup.js # Setup preview script
+├── src/                     # Frontend (plain HTML/CSS/ES modules, no bundler)
+│   ├── index.html           # Main window
+│   ├── setup.html           # First-run wizard
+│   ├── css/                 # app.css, setup.css
+│   └── js/
+│       ├── app.js           # Entry point: navigation, window, drag and drop
+│       ├── api.js           # Wrapper around the Tauri APIs
+│       ├── i18n.js          # English and French strings
+│       ├── source.js        # Source video, preview player, seeking
+│       ├── encode.js        # Export settings
+│       ├── frames.js        # Frame extraction
+│       ├── info.js          # Media info
+│       ├── download.js      # yt-dlp downloads
+│       ├── queue.js         # Processing queue and log
+│       ├── settings.js      # Tools dialog
+│       └── setup.js         # First-run wizard
+├── src-tauri/               # Rust backend
+│   ├── src/
+│   │   ├── lib.rs           # Windows, commands, startup
+│   │   ├── binaries.rs      # FFmpeg/FFprobe/yt-dlp detection
+│   │   ├── i18n.rs          # System language detection
+│   │   ├── process.rs       # Streaming child processes, cancellation
+│   │   ├── tasks.rs         # Encode, extract and download jobs
+│   │   ├── media.rs         # FFprobe info and preview frames
+│   │   ├── media_server.rs  # Loopback HTTP server for the preview player
+│   │   └── installer.rs     # Binary downloads and extraction
+│   ├── capabilities/        # Window permissions
+│   ├── icons/               # icon.svg (macOS) and icon-square.svg (other sizes) are the sources
+│   └── tauri.conf.json
+└── package.json             # Tauri CLI scripts
 ```
-
-## 🎨 Features in Detail
-
-### 1️⃣ Vidsencoder
-Encode videos with multiple codecs and containers.
-- **Codecs**: x264, x265, AV1, VP9, ProRes, FFV1 (Lossless)
-- **Containers**: MKV, MP4, MOV, WebM
-- **Options**: Resolution scaling, quality presets
-- **Progress**: Real-time encoding progress with ETA
-
-### 2️⃣ YTDownloader
-Download YouTube videos with advanced options.
-- **Auto Mode**: Best video + audio automatically merged
-- **Manual Mode**: Choose specific video/audio formats
-- **Toggles**: Video only, audio only, or both
-- **Metadata**: Embedded thumbnails, chapters, subtitles
-
-### 3️⃣ Frame Extractor
-Extract all frames from a video.
-- **Formats**: PNG (lossless), TIFF (archive), JPEG (lightweight)
-- **Organization**: Auto-create folder with video name
-- **Quality**: High-quality scaling filters
-
-### 4️⃣ Media Info
-Analyze media files with FFprobe.
-- Resolution, duration, FPS
-- Video/audio codecs
-- Bitrate, file size, pixel format
 
 ## 🛠️ Available Scripts
 
 | Command | Description |
 |---------|-------------|
-| `npm start` | Start in development mode |
-| `npm test` | Run Jest unit tests |
-| `npm run preview-setup` | Preview setup wizard |
-| `npm run package` | Package app (Electron Forge) |
-| `npm run make` | Create installers (Electron Forge) |
-| `npm run build` | Build all platforms (Electron Builder) |
-| `npm run build:mac` | Build macOS (.dmg, .zip) |
-| `npm run build:win` | Build Windows (NSIS .exe) |
-| `npm run build:linux` | Build Linux (.deb, .rpm, AppImage) |
+| `npm run dev` | Start in development mode |
+| `npm run build` | Build the installers for the current platform |
+| `npm test` | Run the Rust test suite |
+| `npm run tauri -- <args>` | Any other Tauri CLI command |
 
 ## 🔧 Required Binaries
 
-VidMix automatically detects and downloads these binaries:
-- **FFmpeg** - Video encoding/decoding
+VidMix drives these tools:
+- **FFmpeg** - Video encoding and frame extraction
 - **FFprobe** - Media analysis
-- **yt-dlp** - YouTube downloading
+- **yt-dlp** - Downloading
 
-Binaries can be system-installed (Homebrew, apt, etc.) or downloaded via Settings.
+A system install (Homebrew, apt, winget…) is used when found in the `PATH`; Homebrew and MacPorts prefixes are also searched on macOS. Otherwise the setup wizard or the Settings dialog downloads them into the app data folder. Binaries previously downloaded by the Electron version of VidMix are reused.
+
+Videos can also be opened by dropping them on the window or by passing a path on the command line (`vidmix video.mp4`).
 
 ## 🤝 Contributing
 
@@ -135,6 +120,6 @@ MIT License - see [LICENSE](LICENSE) for details.
 ## 🙏 Acknowledgments
 
 - [FFmpeg](https://ffmpeg.org/) - Video processing
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) - YouTube downloading
-- [Electron](https://www.electronjs.org/) - Desktop framework
-- [Enhancr](https://github.com/mafiosnik777/enhancr) - UI/UX Inspiration
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Downloading
+- [Tauri](https://tauri.app/) - Desktop framework
+- [Enhancr](https://github.com/mafiosnik777/enhancr) - Original UI/UX inspiration

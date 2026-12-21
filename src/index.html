@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VidMix</title>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+
+<body>
+  <div class="shell">
+    <aside data-tauri-drag-region="deep">
+      <div class="logo row">
+        <svg viewBox="0 0 36 30" aria-hidden="true"><path d="M0 3h8l9 23H9zM12 3h8l3 8-4 10zM25 3h9L23 27h-5z"/></svg>
+        VidMix
+      </div>
+      <nav data-i18n-attr="aria-label:nav.tools">
+        <div class="eyebrow" data-i18n="nav.tools">Outils</div>
+        <button type="button" data-page="encode" aria-current="page"><span data-i18n="nav.encode">Encoder</span><span class="spinner" aria-hidden="true"></span></button>
+        <button type="button" data-page="download"><span data-i18n="nav.download">Télécharger</span><span class="spinner" aria-hidden="true"></span></button>
+        <button type="button" data-page="frames"><span data-i18n="nav.frames">Extraire</span><span class="spinner" aria-hidden="true"></span></button>
+        <button type="button" data-page="info"><span data-i18n="nav.info">Infos média</span></button>
+      </nav>
+      <div class="push">
+        <button type="button" id="open-settings"><span data-i18n="nav.settings">Réglages</span><span class="spinner" aria-hidden="true"></span></button>
+        <div class="mini" id="tools-status" data-i18n="tools.checking">Vérification des outils…</div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="row between" data-tauri-drag-region="deep">
+        <h1 id="title" data-i18n="title.encode">Encoder une vidéo</h1>
+        <button type="button" id="queue-button"><span data-i18n="queue.button">File</span> <span class="count" id="count">0</span></button>
+      </header>
+
+      <div class="workspace" id="workspace">
+        <div class="left">
+          <div class="screen" id="screen">
+            <div class="screen-empty" id="screen-empty" data-i="film">
+              <span data-i18n="player.empty">Aucune vidéo chargée</span>
+            </div>
+            <video id="movie" playsinline preload="metadata" hidden></video>
+            <img id="still" alt="" hidden>
+            <span class="tag" id="tag" hidden></span>
+          </div>
+          <div class="controls row">
+            <button type="button" class="ghost icon" id="play" data-i18n-attr="aria-label:player.play" data-i="play" disabled></button>
+            <span class="time" id="now">00:00</span>
+            <input type="range" id="seek" data-i18n-attr="aria-label:player.seek" min="0" max="0" value="0" step="0.01" disabled>
+            <span class="time muted" id="end">00:00</span>
+            <button type="button" class="ghost icon" id="sound" data-i18n-attr="aria-label:player.mute" data-i="sound" hidden></button>
+            <button type="button" class="ghost icon" id="full" data-i18n-attr="aria-label:player.fullscreen" data-i="full"></button>
+          </div>
+          <div class="source row">
+            <div class="tile" id="thumb"></div>
+            <div class="grow">
+              <div class="clip" id="filename" data-i18n="source.none">Aucune vidéo</div>
+              <small id="meta">MP4, MKV, MOV, WebM, AVI…</small>
+            </div>
+            <button type="button" id="pick" data-i18n="source.import">Importer</button>
+          </div>
+          <p class="hint" data-i18n="source.hint">Glisse une vidéo ici ou utilise le bouton Importer.</p>
+        </div>
+
+        <section class="panel" id="encode" aria-labelledby="encode-title">
+          <div class="row between">
+            <h2 id="encode-title" data-i18n="encode.title">Réglages d’export</h2>
+            <button type="button" class="ghost icon" id="reset" data-i18n-attr="aria-label:encode.reset;title:encode.reset" data-i="reset"></button>
+          </div>
+          <div class="section">
+            <div class="pair">
+              <label><span data-i18n="encode.format">Format</span>
+                <select id="format">
+                  <option value="mp4">MP4</option>
+                  <option value="mkv">MKV</option>
+                  <option value="mov">MOV</option>
+                  <option value="webm">WebM</option>
+                </select>
+              </label>
+              <label><span data-i18n="encode.codec">Codec vidéo</span>
+                <select id="codec"></select>
+              </label>
+            </div>
+            <label><span data-i18n="encode.resolution">Résolution</span>
+              <select id="res">
+                <option value="" data-i18n="encode.sameAsSource">Comme la source</option>
+                <option value="2160">2160p · 4K</option>
+                <option value="1080">1080p · Full HD</option>
+                <option value="720">720p · HD</option>
+              </select>
+            </label>
+            <div id="quality-field">
+              <span class="field-label" data-i18n="encode.quality">Qualité</span>
+              <div class="segments" id="quality" role="group" data-i18n-attr="aria-label:encode.quality">
+                <button type="button" aria-pressed="false" data-value="light" data-i18n="encode.light">Légère</button>
+                <button type="button" aria-pressed="true" data-value="balanced" data-i18n="encode.balanced">Équilibrée</button>
+                <button type="button" aria-pressed="false" data-value="high" data-i18n="encode.high">Haute</button>
+              </div>
+            </div>
+          </div>
+          <details id="advanced">
+            <summary data-i18n="encode.advanced">Réglages avancés</summary>
+            <div class="section">
+              <label><span data-i18n="encode.fps">Fréquence d’images</span>
+                <select id="fps">
+                  <option value="" data-i18n="encode.fpsSource">Source</option>
+                  <option value="24">24</option>
+                  <option value="30">30</option>
+                  <option value="60">60</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" id="audio" checked> <span data-i18n="encode.keepAudio">Conserver l’audio</span></label>
+            </div>
+          </details>
+          <div class="foot">
+            <div class="row between">
+              <small data-i18n="encode.output">Sortie</small>
+              <span class="clip" id="out"></span>
+            </div>
+            <button type="button" class="primary" id="start" data-i18n="encode.start">Lancer l’encodage</button>
+            <small class="dest" data-dest></small>
+          </div>
+        </section>
+
+        <section class="panel" id="frames" aria-labelledby="frames-title" hidden>
+          <h2 id="frames-title" data-i18n="frames.title">Extraction d’images</h2>
+          <label><span data-i18n="frames.imageFormat">Format d’image</span>
+            <select id="img">
+              <option>PNG</option>
+              <option>JPEG</option>
+              <option>TIFF</option>
+            </select>
+          </label>
+          <label><span data-i18n="frames.selection">Sélection</span>
+            <select id="mode">
+              <option value="current" data-i18n="frames.current">Image à la position actuelle</option>
+              <option value="all" data-i18n="frames.all">Toutes les images</option>
+            </select>
+          </label>
+          <p class="muted" id="where"></p>
+          <div class="foot">
+            <button type="button" class="primary" id="extract" data-i18n="frames.extractOne">Extraire l’image</button>
+            <small class="dest" data-dest></small>
+          </div>
+        </section>
+
+        <section class="panel" id="info" aria-labelledby="info-title" hidden>
+          <h2 id="info-title" data-i18n="info.title">Infos du fichier</h2>
+          <div class="data" id="data"></div>
+          <button type="button" id="copy" data-i18n="info.copy" disabled>Copier les infos</button>
+        </section>
+      </div>
+
+      <form class="workspace downloads" id="download" hidden novalidate>
+        <section class="panel" aria-labelledby="download-title">
+          <div class="tile" data-i="down"></div>
+          <h2 id="download-title" data-i18n="download.title">Vidéo YouTube</h2>
+          <div class="section">
+            <label><span data-i18n="download.url">Lien de la vidéo</span>
+              <input type="url" id="url" required placeholder="https://www.youtube.com/watch?v=…" spellcheck="false">
+            </label>
+            <div class="pair">
+              <label><span data-i18n="download.content">Contenu</span>
+                <select id="kind">
+                  <option value="both" data-i18n="download.both">Vidéo et audio</option>
+                  <option value="audio" data-i18n="download.audio">Audio seul</option>
+                  <option value="video" data-i18n="download.video">Vidéo seule</option>
+                </select>
+              </label>
+              <label><span data-i18n="download.quality">Qualité</span>
+                <select id="best">
+                  <option value="" data-i18n="download.best">Meilleure disponible</option>
+                  <option value="2160">2160p</option>
+                  <option value="1080">1080p</option>
+                  <option value="720">720p</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="foot">
+            <button type="submit" class="primary" data-i18n="download.start">Lancer le téléchargement</button>
+            <small class="dest" id="download-dest"></small>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="formats-title">
+          <div class="row between">
+            <h2 id="formats-title" data-i18n="download.formats">Formats disponibles</h2>
+            <button type="button" id="list-formats" data-i18n="download.list">Lister</button>
+          </div>
+          <p class="muted" data-i18n="download.formatsHelp">Facultatif : liste les flux proposés pour ce lien, puis indique leurs identifiants pour choisir précisément.</p>
+          <pre class="formats" id="formats" data-i18n="download.noFormats">Aucun format listé pour le moment.</pre>
+          <label><span data-i18n="download.custom">Format yt-dlp personnalisé</span>
+            <input type="text" id="custom-format" data-i18n-attr="placeholder:download.customPlaceholder" placeholder="ex. 137+140 (remplace Contenu et Qualité)" spellcheck="false">
+          </label>
+        </section>
+      </form>
+    </main>
+  </div>
+
+  <div class="window-controls">
+    <button type="button" data-window="minimize" data-i18n-attr="aria-label:window.minimize" data-i="minimize"></button>
+    <button type="button" data-window="maximize" data-i18n-attr="aria-label:window.maximize" data-i="maximize"></button>
+    <button type="button" data-window="close" class="is-close" data-i18n-attr="aria-label:common.close" data-i="x"></button>
+  </div>
+
+  <dialog id="drawer" aria-labelledby="drawer-title" tabindex="-1">
+    <div class="row between">
+      <h2 id="drawer-title" data-i18n="queue.title">File de traitement</h2>
+      <button type="button" class="icon ghost" data-close data-i18n-attr="aria-label:common.close" data-i="x"></button>
+    </div>
+    <small data-i18n="queue.help">Les tâches sont exécutées dans l’ordre.</small>
+    <div id="jobs"></div>
+    <details id="journal">
+      <summary data-i18n="queue.log">Journal</summary>
+      <div class="log" id="log" role="log"></div>
+    </details>
+  </dialog>
+
+  <dialog id="settings" class="wide" aria-labelledby="settings-title" tabindex="-1">
+    <div class="row between">
+      <h2 id="settings-title" data-i18n="settings.title">Réglages</h2>
+      <button type="button" class="icon ghost" data-close data-i18n-attr="aria-label:common.close" data-i="x"></button>
+    </div>
+    <small data-i18n="settings.help">VidMix pilote ces outils. Une version système est utilisée si elle existe.</small>
+    <div class="tool" data-tool="ffmpeg">
+      <div class="row between"><b data-i18n="settings.ffmpeg">FFmpeg et FFprobe</b><span data-ref="state"></span></div>
+      <small data-ref="path"></small>
+      <progress max="100" value="0" data-ref="bar" hidden></progress>
+      <button type="button" data-ref="install" data-i18n="common.download">Télécharger</button>
+    </div>
+    <div class="tool" data-tool="ytdlp">
+      <div class="row between"><b>yt-dlp</b><span data-ref="state"></span></div>
+      <small data-ref="path"></small>
+      <progress max="100" value="0" data-ref="bar" hidden></progress>
+      <button type="button" data-ref="install" data-i18n="common.download">Télécharger</button>
+    </div>
+    <div class="tool">
+      <div class="row between"><b data-i18n="settings.folder">Dossier des outils</b><button type="button" class="link" id="open-bin" data-i18n="settings.open">Ouvrir</button></div>
+      <small id="bin-path"></small>
+    </div>
+    <div class="tool">
+      <div class="row between"><b data-i18n="settings.version">Version</b><span class="muted" id="version"></span></div>
+    </div>
+  </dialog>
+
+  <div role="status" id="notice"></div>
+</body>
+
+</html>

@@ -14,14 +14,9 @@ dist/
 *.nsis
 *.blockmap
 
-# ===== Electron Forge =====
-.webpack/
-.vite/
-
-# ===== Electron Builder =====
-release/
-build/
-*.unpacked/
+# ===== Tauri / Rust =====
+src-tauri/target/
+src-tauri/gen/schemas/
 
 # ===== IDE & Editors =====
 .idea/
@@ -70,11 +65,8 @@ jest-results/
 # yarn.lock
 
 # ===== Project Specific =====
-/enhancr
 /bin/
-*.ffmpeg
-*.ffprobe
-*.yt-dlp
+.temp/
 
 # ===== Temporary Files =====
 tmp/
