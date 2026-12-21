@@ -1,0 +1,45 @@
+/* ===== First-run wizard ===== */
+.setup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100vh;
+  padding: 34px 34px 26px;
+}
+
+.setup .logo {
+  padding: 0;
+  margin-bottom: 14px;
+}
+
+.setup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.setup-tools {
+  margin-top: 8px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--bg-panel);
+}
+
+.setup-tools b small {
+  margin-left: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.setup-actions {
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+.setup-actions .primary {
+  width: auto;
+  padding-inline: 24px;
+}

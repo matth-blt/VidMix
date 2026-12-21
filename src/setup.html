@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VidMix</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/setup.css">
+  <script type="module" src="js/setup.js"></script>
+</head>
+
+<body>
+  <div class="setup" data-tauri-drag-region="deep">
+    <button type="button" class="ghost icon setup-close" id="btn-close" data-i18n-attr="aria-label:common.close" data-i="x"></button>
+
+    <div class="logo row">
+      <svg viewBox="0 0 36 30" aria-hidden="true"><path d="M0 3h8l9 23H9zM12 3h8l3 8-4 10zM25 3h9L23 27h-5z"/></svg>
+      VidMix
+    </div>
+    <h1 data-i18n="setup.welcome">Bienvenue</h1>
+    <p class="muted" data-i18n="setup.help">VidMix s’appuie sur ces outils. Télécharge ceux qui manquent ou utilise ta propre installation.</p>
+
+    <div class="setup-tools">
+      <div class="tool" data-binary="ffmpeg">
+        <div class="row between"><b><span data-i18n="settings.ffmpeg">FFmpeg et FFprobe</span> <small data-i18n="setup.required">requis</small></b><span data-ref="state" data-i18n="setup.checking">Vérification…</span></div>
+        <small data-ref="path"></small>
+        <progress max="100" value="0" data-ref="bar" hidden></progress>
+        <button type="button" data-ref="button" data-i18n="common.download" hidden>Télécharger</button>
+      </div>
+      <div class="tool" data-binary="ytdlp">
+        <div class="row between"><b>yt-dlp <small data-i18n="setup.forDownloads">pour Télécharger</small></b><span data-ref="state" data-i18n="setup.checking">Vérification…</span></div>
+        <small data-ref="path"></small>
+        <progress max="100" value="0" data-ref="bar" hidden></progress>
+        <button type="button" data-ref="button" data-i18n="common.download" hidden>Télécharger</button>
+      </div>
+    </div>
+
+    <div class="setup-actions row">
+      <button type="button" class="ghost" id="btn-skip" data-i18n="setup.later">Plus tard</button>
+      <button type="button" id="btn-download-all" data-i18n="setup.downloadAll" hidden>Tout télécharger</button>
+      <button type="button" class="primary" id="btn-continue" data-i18n="setup.continue" hidden>Continuer</button>
+    </div>
+  </div>
+</body>
+
+</html>
